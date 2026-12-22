@@ -35,7 +35,9 @@ export async function searchWithBrave(
   apiKey: string | undefined,
 ): Promise<SearchResult[]> {
   if (!apiKey) {
-    throw new BraveSearchError("Missing BRAVE_API_KEY");
+    throw new BraveSearchError(
+      "Missing BRAVE_API_KEY. Set it, or use SEARCH_PROVIDER=auto to search with DuckDuckGo.",
+    );
   }
 
   const url = new URL(getBraveEndpoint());

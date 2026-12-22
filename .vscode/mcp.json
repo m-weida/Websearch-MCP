@@ -1,4 +1,12 @@
 {
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "braveApiKey",
+      "description": "Brave Search API key (leave empty to use DuckDuckGo)",
+      "password": true
+    }
+  ],
   "servers": {
     "websearch": {
       "type": "stdio",

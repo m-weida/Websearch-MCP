@@ -1,11 +1,8 @@
 import { z } from "zod";
 
-import {
-  extractReadableMarkdown,
-  FetchHttpStatusError,
-  FetchTimeoutError,
-  ReadabilityError,
-} from "../utils/extract.js";
+import { isLocalNetworkAddress, isPublicAddress } from "../utils/address.js";
+import { FetchHttpStatusError, FetchTimeoutError } from "../utils/download.js";
+import { extractReadableMarkdown, ReadabilityError } from "../utils/extract.js";
 
 type FetchInput = {
   url: string;
@@ -24,6 +21,20 @@ function parseTimeoutMs(): number {
     return 8000;
   }
   return raw;
+}
+
+/** Which addresses may be contacted: only public ones, unless the user opted out. */
+function getAddressPolicy(): (address: string) => boolean {
+  if (process.env.FETCH_ALLOW_PRIVATE_ADDRESSES === "true") {
+    return () => true;
+  }
+  return (address) => isPublicAddress(address) && !isLocalNetworkAddress(address);
+}
+
+function describeError(error: unknown): string {
+  // When every address of a host fails, Node.js reports only a code.
+  const { message, code } = error as { message?: string; code?: string };
+  return message || code || "Unknown fetch error";
 }
 
 function formatFetchOutput(
@@ -58,7 +69,12 @@ export async function handleFetchPage(input: FetchInput) {
   try {
     const timeoutMs = parseTimeoutMs();
     const maxLength = input.maxLength ?? 5000;
-    const extracted = await extractReadableMarkdown(input.url, timeoutMs, maxLength);
+    const extracted = await extractReadableMarkdown(
+      input.url,
+      timeoutMs,
+      maxLength,
+      getAddressPolicy(),
+    );
 
     return textResult(
       formatFetchOutput(
@@ -84,7 +100,6 @@ export async function handleFetchPage(input: FetchInput) {
       );
     }
 
-    const message = error instanceof Error ? error.message : "Unknown fetch error";
-    return textResult(`Error: Could not fetch URL — ${message}`);
+    return textResult(`Error: Could not fetch URL — ${describeError(error)}`);
   }
 }
