@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { afterEach, test } from "node:test";
 
 import { searchWithBrave } from "../src/providers/brave.js";
-import { handleWebSearch } from "../src/tools/search.js";
+import { DuckDuckGoSearchError } from "../src/providers/duckduckgo.js";
+import { describeSearchError, handleWebSearch } from "../src/tools/search.js";
 import { withTestServer } from "./helpers/http-server.js";
 
 const originalBraveApiKey = process.env.BRAVE_API_KEY;
@@ -155,4 +157,26 @@ test("handleWebSearch reports provider HTTP failures as tool text errors", async
       assert.equal(getTextContent(result), "Error: Brave request failed with HTTP 503");
     },
   );
+});
+
+test("handleWebSearch explains how to search without a Brave key", async () => {
+  delete process.env.BRAVE_API_KEY;
+
+  const text = getTextContent(await handleWebSearch({ query: "copilot", provider: "brave" }));
+
+  assert.match(text, /^Error: .*BRAVE_API_KEY.*SEARCH_PROVIDER=auto/);
+});
+
+test("the example configuration works without a Brave key", async () => {
+  const example = await readFile(new URL("../.env.example", import.meta.url), "utf8");
+
+  assert.match(example, /^BRAVE_API_KEY=$/m);
+  assert.match(example, /^SEARCH_PROVIDER=auto$/m);
+});
+
+test("describeSearchError suggests a Brave key only when none is set", () => {
+  const error = new DuckDuckGoSearchError("DuckDuckGo request failed: blocked");
+
+  assert.match(describeSearchError(error, undefined), /blocked.*Set BRAVE_API_KEY/);
+  assert.doesNotMatch(describeSearchError(error, "key"), /BRAVE_API_KEY/);
 });

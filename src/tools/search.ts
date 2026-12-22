@@ -77,9 +77,8 @@ async function runSearch(
       return { results: await searchWithBrave(query, count, braveApiKey) };
     } catch (error) {
       if (error instanceof BraveSearchError) {
-        const fallback = await searchWithDuckDuckGo(query, count);
         return {
-          results: fallback,
+          results: await searchAfterBraveFailure(query, count, error),
           note: "[Note: Brave Search failed, results from DuckDuckGo]",
         };
       }
@@ -88,6 +87,32 @@ async function runSearch(
   }
 
   return { results: await searchWithDuckDuckGo(query, count) };
+}
+
+async function searchAfterBraveFailure(
+  query: string,
+  count: number,
+  braveError: BraveSearchError,
+): Promise<SearchResult[]> {
+  try {
+    return await searchWithDuckDuckGo(query, count);
+  } catch (error) {
+    if (error instanceof DuckDuckGoSearchError) {
+      throw new DuckDuckGoSearchError(`${braveError.message}. ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+export function describeSearchError(error: unknown, braveApiKey: string | undefined): string {
+  const message = error instanceof Error ? error.message : "Unknown search error";
+
+  if (error instanceof DuckDuckGoSearchError && !braveApiKey) {
+    return `Error: ${message.replace(/\.+$/, "")}. DuckDuckGo often blocks automated searches. Set BRAVE_API_KEY for reliable results.`;
+  }
+
+  const isExpected = error instanceof BraveSearchError || error instanceof DuckDuckGoSearchError;
+  return isExpected ? `Error: ${message}` : `Error: Unexpected search failure - ${message}`;
 }
 
 export const webSearchSchema = {
@@ -122,11 +147,6 @@ export async function handleWebSearch(input: SearchInput) {
 
     return textResult(formatResults(results, note));
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown search error";
-    const isExpected = error instanceof BraveSearchError || error instanceof DuckDuckGoSearchError;
-
-    return textResult(
-      isExpected ? `Error: ${message}` : `Error: Unexpected search failure - ${message}`,
-    );
+    return textResult(describeSearchError(error, process.env.BRAVE_API_KEY));
   }
 }

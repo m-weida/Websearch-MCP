@@ -29,9 +29,10 @@ cp .env.example .env
 
 3. Set env values in `.env`:
 
-- `BRAVE_API_KEY=` (optional if you use DuckDuckGo or auto fallback)
-- `SEARCH_PROVIDER=brave` (`brave`, `duckduckgo`, or `auto`)
-- `FETCH_TIMEOUT_MS=8000`
+- `BRAVE_API_KEY=` (optional, but recommended: DuckDuckGo often blocks automated searches)
+- `SEARCH_PROVIDER=auto` (`brave`, `duckduckgo`, or `auto`)
+- `FETCH_TIMEOUT_MS=8000` (for the whole download, including redirects)
+- `FETCH_ALLOW_PRIVATE_ADDRESSES=false` (set to `true` to let `fetch_page` read local and private addresses)
 - `SEARCH_RESULT_COUNT=5`
 - `MCP_HTTP_HOST=127.0.0.1` (used by `pnpm dev:http`)
 - `MCP_HTTP_PORT=3000` (used by `pnpm dev:http`)
@@ -95,6 +96,14 @@ This workspace already includes `.vscode/mcp.json`:
 
 ```json
 {
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "braveApiKey",
+      "description": "Brave Search API key (leave empty to use DuckDuckGo)",
+      "password": true
+    }
+  ],
   "servers": {
     "websearch": {
       "type": "stdio",
@@ -131,7 +140,7 @@ Input:
 Behavior:
 
 - `auto` tries Brave first when `BRAVE_API_KEY` is set
-- on Brave failure in `auto`, it falls back to DuckDuckGo
+- without a key, or when Brave fails, it uses DuckDuckGo. This is best effort, because DuckDuckGo often blocks automated searches
 - returns a plain text list of result blocks
 
 ### Runtime Address
@@ -148,11 +157,22 @@ Input:
 
 Behavior:
 
-- fetches HTML with timeout
+- fetches text, XML, and JSON over http or https, up to 5 MB, within the timeout
+- refuses local and private addresses, see [Security](#security)
 - extracts readable article content via Readability
 - converts to Markdown
 - truncates at a paragraph boundary when needed
 - returns a formatted text block with title, source, and content
+
+## Security
+
+The URLs for `fetch_page` come from a language model, which may follow instructions hidden in a web page. The tool therefore only connects to public internet addresses. It checks the resolved IP address for every connection, including redirects, so a public host name cannot lead to a local service such as a router or a cloud metadata endpoint. The public addresses of the machine itself and of its IPv6 network are blocked as well.
+
+`fetch_page` always connects directly and ignores proxy settings, because a proxy would resolve host names outside of this check.
+
+Set `FETCH_ALLOW_PRIVATE_ADDRESSES=true` only if the model should be able to read pages in your own network.
+
+`pnpm dev:http` has no authentication and is meant for local development. Do not expose it to a network.
 
 ## Docker (Optional)
 
@@ -185,8 +205,11 @@ src/
     search.ts
     fetch.ts
   utils/
+    address.ts
+    download.ts
     extract.ts
 tests/
-  search.test.ts
+  download.test.ts
   fetch.test.ts
+  search.test.ts
 ```
