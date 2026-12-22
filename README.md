@@ -61,7 +61,8 @@ Available scripts:
 | ------------------- | --------------------------------------------------------- |
 | `pnpm dev`          | Run MCP server from `src/index.ts` using `tsx` and `.env` |
 | `pnpm dev:http`     | Run Streamable HTTP server from `src/http.ts`             |
-| `pnpm lint`         | Run Biome checks on `src`                                 |
+| `pnpm lint`         | Run Biome checks on `src` and `tests`                     |
+| `pnpm typecheck`    | Type-check `src` and `tests`                              |
 | `pnpm test`         | Run test suite (`tests/**/*.test.ts`)                     |
 | `pnpm test:watch`   | Run tests in watch mode                                   |
 | `pnpm build`        | Compile TypeScript into `dist`                            |
@@ -73,6 +74,7 @@ Typical local loop:
 
 ```bash
 pnpm lint
+pnpm typecheck
 pnpm test
 pnpm build
 ```

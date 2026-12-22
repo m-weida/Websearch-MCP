@@ -1,0 +1,4 @@
+# esbuild (used by tsx) installs its platform binary in a build script. pnpm
+# blocks those unless they are listed here.
+allowBuilds:
+  esbuild: true
