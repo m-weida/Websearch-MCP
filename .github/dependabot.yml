@@ -20,6 +20,10 @@ updates:
         applies-to: version-updates
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      # Has to match the Node.js version in .node-version, not the newest one.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
