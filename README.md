@@ -9,7 +9,7 @@ The server is designed for MCP clients like GitHub Copilot in VS Code.
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 26+
 - pnpm
 - macOS, Linux, or Windows shell environment
 
