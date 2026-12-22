@@ -14,7 +14,8 @@
     "build": "tsc",
     "dev": "tsx --env-file=.env src/index.ts",
     "dev:http": "tsx --env-file=.env src/http.ts",
-    "lint": "biome check src",
+    "lint": "biome check src tests",
+    "typecheck": "tsc -p tests/tsconfig.json",
     "format": "biome format --write src tests",
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "test:watch": "tsx --test --watch \"tests/**/*.test.ts\"",
@@ -23,6 +24,7 @@
     "docker:save": "docker save websearch-mcp | gzip > websearch-mcp.tar.gz",
     "docker:push": "docker tag websearch-mcp ghcr.io/yourusername/websearch-mcp:latest && docker push ghcr.io/yourusername/websearch-mcp:latest"
   },
+  "packageManager": "pnpm@11.15.1",
   "engines": {
     "node": ">=22"
   },
