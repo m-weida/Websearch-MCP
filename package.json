@@ -29,7 +29,7 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@mozilla/readability": "^0.6.0",
     "duck-duck-scrape": "^2.2.7",
     "jsdom": "^31.3.0",
@@ -37,11 +37,11 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.12",
+    "@biomejs/biome": "^2.6.12",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
     "@types/turndown": "^5.0.6",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
